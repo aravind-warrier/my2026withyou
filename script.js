@@ -484,6 +484,295 @@
     window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
   });
 
+  /* ---------- 2027 prediction game ---------- */
+
+  (function predictions() {
+    /*
+      EDIT ME. Each question has a "label" (short, shown on her forecast ticket), the question "q",
+      and its "options". An option's optional "v" (wander / cozy / playful / dreamy) is a vote for
+      the vibe that names her forecast. Questions without "v" are just for fun.
+      You can add, remove or rewrite questions freely.
+    */
+    var PREDICTIONS = [
+      { label: "First trip", q: "Our first trip of 2027 will be\u2026", options: [
+        { t: "Up a mountain, chasing a sunrise", v: "wander" },
+        { t: "A quiet beach with no plans at all", v: "cozy" },
+        { t: "A new city, happily lost", v: "playful" },
+        { t: "Somewhere I haven\u2019t told you about yet", v: "dreamy" } ] },
+      { label: "Says \u201CI love you\u201D first", q: "Who will say \u201CI love you\u201D first on 1 January 2027?", options: [
+        { t: "You, obviously" },
+        { t: "Me \u2014 I\u2019ve been practising" },
+        { t: "Both of us, at the very same time" } ] },
+      { label: "Most-used phrase", q: "The phrase we\u2019ll say most in 2027 is\u2026", options: [
+        { t: "\u201CLet\u2019s just go!\u201D", v: "wander" },
+        { t: "\u201CFive more minutes\u2026\u201D", v: "cozy" },
+        { t: "\u201CI told you so.\u201D", v: "playful" },
+        { t: "\u201CRemember when\u2026\u201D", v: "dreamy" } ] },
+      { label: "More stubborn", q: "Who will be more stubborn in 2027?", options: [
+        { t: "You, and you know it" },
+        { t: "Me, sadly" },
+        { t: "A tie, as always" } ] },
+      { label: "New thing together", q: "The new thing we\u2019ll try together is\u2026", options: [
+        { t: "A long trek or a long ride", v: "wander" },
+        { t: "Cooking a proper meal together", v: "cozy" },
+        { t: "A silly dance, filmed as evidence", v: "playful" },
+        { t: "A big plan we\u2019ve both been quiet about", v: "dreamy" } ] },
+      { label: "Photos together", q: "How many photos will we take together in 2027?", options: [
+        { t: "A few hundred" },
+        { t: "Thousands" },
+        { t: "So many my phone begs for mercy" } ] },
+      { label: "Our best day", q: "Our best day of 2027 will look like\u2026", options: [
+        { t: "Outdoors, from morning till the stars come out", v: "wander" },
+        { t: "Home, pyjamas and our favourite food", v: "cozy" },
+        { t: "A tiny party, just the two of us", v: "playful" },
+        { t: "Talking till 3 am about everything", v: "dreamy" } ] },
+      { label: "Texts first after a fight", q: "After a tiny fight, who texts first?", options: [
+        { t: "You, because you\u2019re kinder" },
+        { t: "Me, because I miss you already" },
+        { t: "Neither \u2014 we both type at once" } ] }
+    ];
+
+    var VIBES = {
+      wander:  { name: "The Wanderers",     line: "A year of roads, sunrises and happily getting lost." },
+      cozy:    { name: "The Homebodies",    line: "A year of slow mornings, warm food and not a single plan." },
+      playful: { name: "The Troublemakers", line: "A year of inside jokes and terrible plans that somehow work." },
+      dreamy:  { name: "The Dreamers",      line: "A year of big dreams, whispered at night and made real by day." }
+    };
+
+    var STORE = "ourYear2027";
+    var NS = "http://www.w3.org/2000/svg";
+    var oracle = document.getElementById("predict");
+    var game = document.getElementById("game");
+    var steps = PREDICTIONS.length + 1;
+    var answers = [];
+    var wild = "";
+    var when = "";
+    var busy = false;
+
+    function el(tag, cls, text) {
+      var n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    }
+
+    function button(cls, text, fn) {
+      var b = el("button", cls, text);
+      b.type = "button";
+      b.addEventListener("click", fn);
+      return b;
+    }
+
+    function icon(id, cls) {
+      var svg = document.createElementNS(NS, "svg");
+      var use = document.createElementNS(NS, "use");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("aria-hidden", "true");
+      if (cls) svg.setAttribute("class", cls);
+      use.setAttribute("href", "#" + id);
+      svg.appendChild(use);
+      return svg;
+    }
+
+    /* Her answers stay on her own phone, so she can come back and see her forecast again */
+    function save() {
+      try { localStorage.setItem(STORE, JSON.stringify({ a: answers, wild: wild, when: when })); } catch (e) {}
+    }
+    function forget() {
+      try { localStorage.removeItem(STORE); } catch (e) {}
+    }
+    function restore() {
+      try {
+        var s = JSON.parse(localStorage.getItem(STORE));
+        if (!s || !Array.isArray(s.a) || s.a.length !== PREDICTIONS.length) return false;
+        for (var i = 0; i < s.a.length; i++) {
+          if (typeof s.a[i] !== "number" || !PREDICTIONS[i].options[s.a[i]]) return false;
+        }
+        answers = s.a;
+        wild = typeof s.wild === "string" ? s.wild.slice(0, 140) : "";
+        when = typeof s.when === "string" ? s.when : "";
+        return true;
+      } catch (e) { return false; }
+    }
+
+    function swap(build, focus, scroll) {
+      busy = true;
+      function go() {
+        game.classList.remove("leaving");
+        game.textContent = "";
+        build();
+        busy = false;
+        var h = game.querySelector("[tabindex='-1']");
+        if (focus && h) h.focus({ preventScroll: true });
+        if (scroll) game.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      }
+      if (reduceMotion || !game.firstChild) { go(); return; }
+      game.classList.add("leaving");
+      setTimeout(go, 220);
+    }
+
+    function progress(i) {
+      var t = el("div", "track");
+      t.setAttribute("role", "img");
+      t.setAttribute("aria-label", "Step " + (i + 1) + " of " + steps);
+      for (var k = 0; k < steps; k++) t.appendChild(icon("i-star", k < i ? "on" : k === i ? "now" : ""));
+      return t;
+    }
+
+    function renderStart(focus) {
+      swap(function () {
+        var st = el("div", "stage");
+        st.appendChild(button("btn solid", "Ask the stars about 2027", function () {
+          if (!busy) renderQuestion(0, true);
+        }));
+        game.appendChild(st);
+      }, focus);
+    }
+
+    function renderQuestion(i, focus) {
+      swap(function () {
+        var item = PREDICTIONS[i];
+        var st = el("div", "stage");
+        var h = el("h3", "q", item.q);
+        var list = el("div", "opts");
+        h.tabIndex = -1;
+        st.appendChild(progress(i));
+        st.appendChild(h);
+        item.options.forEach(function (o, k) {
+          var b = button("opt", o.t, function () { pick(i, k, b); });
+          if (answers[i] === k) { b.classList.add("was"); b.setAttribute("aria-pressed", "true"); }
+          list.appendChild(b);
+        });
+        st.appendChild(list);
+        if (i > 0) st.appendChild(button("back", "\u2039 Back", function () { if (!busy) renderQuestion(i - 1, true); }));
+        game.appendChild(st);
+      }, focus);
+    }
+
+    function pick(i, k, b) {
+      if (busy) return;
+      busy = true;
+      answers[i] = k;
+      b.classList.add("picked");
+      b.parentNode.classList.add("locked");
+      burst(b);
+      setTimeout(function () {
+        if (i + 1 < PREDICTIONS.length) renderQuestion(i + 1, true); else renderWild(true);
+      }, reduceMotion ? 0 : 650);
+    }
+
+    function renderWild(focus) {
+      swap(function () {
+        var st = el("div", "stage");
+        var h = el("h3", "q", "And one wild prediction of your own?");
+        var ta = el("textarea", "wild");
+        h.tabIndex = -1;
+        ta.rows = 3;
+        ta.maxLength = 140;
+        ta.placeholder = "I predict that\u2026";
+        ta.value = wild;
+        ta.setAttribute("aria-label", "Your own prediction for 2027");
+        st.appendChild(progress(PREDICTIONS.length));
+        st.appendChild(h);
+        st.appendChild(el("p", "q-hint", "Optional. Anything at all about us in 2027."));
+        st.appendChild(ta);
+        st.appendChild(button("btn solid", "Seal my predictions", function () {
+          if (busy) return;
+          wild = ta.value.trim();
+          when = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+          save();
+          renderResult(true, true);
+        }));
+        st.appendChild(button("back", "\u2039 Back", function () {
+          if (busy) return;
+          wild = ta.value.trim();
+          renderQuestion(PREDICTIONS.length - 1, true);
+        }));
+        game.appendChild(st);
+      }, focus);
+    }
+
+    /* The vibe she picked most often names her year; a tie goes to her most recent pick */
+    function verdict() {
+      var count = {}, last = {}, best = null;
+      answers.forEach(function (k, i) {
+        var v = PREDICTIONS[i].options[k].v;
+        if (v) { count[v] = (count[v] || 0) + 1; last[v] = i; }
+      });
+      Object.keys(count).forEach(function (v) {
+        if (best === null || count[v] > count[best] || (count[v] === count[best] && last[v] > last[best])) best = v;
+      });
+      return VIBES[best] || { name: "Us, in 2027", line: "Exactly as you predicted it." };
+    }
+
+    function shareText(v) {
+      var lines = ["\u2665 My predictions for our 2027 \u2665", v.name, ""];
+      PREDICTIONS.forEach(function (p, i) { lines.push(p.label + ": " + p.options[answers[i]].t); });
+      if (wild) lines.push("", "My wild one: \u201C" + wild + "\u201D");
+      lines.push("", "Let\u2019s check on 31 December 2027 who was right!");
+      return lines.join("\n");
+    }
+
+    function share(text) {
+      if (navigator.share) { navigator.share({ text: text }).catch(function () {}); return; }
+      window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
+    }
+
+    function renderResult(focus, fresh) {
+      swap(function () {
+        var v = verdict();
+        var st = el("div", "stage result");
+        var tk = el("article", "ticket" + (fresh ? " fresh" : ""));
+        var h = el("h3", "t-title", v.name);
+        var rows = el("dl", "t-rows");
+        var stamp = el("div", "stamp");
+        var acts = el("div", "acts");
+
+        function row(label, value) {
+          var r = el("div", "t-row");
+          r.appendChild(el("dt", null, label));
+          r.appendChild(el("dd", null, value));
+          rows.appendChild(r);
+        }
+
+        h.tabIndex = -1;
+        PREDICTIONS.forEach(function (p, i) { row(p.label, p.options[answers[i]].t); });
+        if (wild) row("Your wild one", wild);
+        stamp.appendChild(icon("i-heart"));
+
+        tk.appendChild(el("p", "t-for", "Forecast for 2027"));
+        tk.appendChild(h);
+        tk.appendChild(el("p", "t-line", v.line));
+        tk.appendChild(rows);
+        tk.appendChild(el("p", "t-foot", (when ? "Predicted on " + when + ". " : "") + "Let\u2019s open this again on 31 December 2027."));
+        tk.appendChild(stamp);
+
+        acts.appendChild(button("btn solid", "Send them to me \u2665", function () { share(shareText(v)); }));
+        acts.appendChild(button("btn", "Play again", function () {
+          if (busy) return;
+          forget();
+          answers = [];
+          wild = "";
+          renderQuestion(0, true);
+        }));
+
+        st.appendChild(tk);
+        st.appendChild(acts);
+        st.appendChild(el("p", "keep", "Send it to me and I\u2019ll keep it safe until next December."));
+        game.appendChild(st);
+        if (fresh) setTimeout(function () { burst(stamp); }, reduceMotion ? 0 : 1500);
+      }, focus, fresh);
+    }
+
+    /* The game stays folded away until she opens the letter */
+    document.getElementById("seal").addEventListener("click", function () {
+      oracle.classList.add("open");
+      oracle.querySelector(".oracle-body").removeAttribute("inert");
+    });
+
+    if (restore()) renderResult(false, false); else renderStart(false);
+  })();
+
   /* ---------- Scroll progress ---------- */
 
   var timeline = document.getElementById("timeline");

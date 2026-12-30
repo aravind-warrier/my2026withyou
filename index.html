@@ -25,7 +25,9 @@ HOW TO EDIT
    Then double-click UPDATE-PHOTOS.bat to refresh photos.js. Details: photos\README.txt
 2. Memories: change the text inside each <p class="story"> below (look for "EDIT").
 3. Quotes: change any <figure class="quote">.
-4. Letter: change the text in the "letter" section at the bottom.
+4. Letter: change the text in the "letter" section near the bottom.
+5. 2027 prediction game (appears under the letter): edit the PREDICTIONS list inside script.js
+   (questions, answers, and the four "vibes" that name her forecast).
 -->
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -301,8 +303,16 @@ HOW TO EDIT
         <p>If I could choose any year again, I would choose this one &mdash; and then I would choose you, again, in every year after.</p>
         <p class="sig">Yours, always</p>
       </article>
-      <button class="replay" id="replay" type="button">Begin our year again</button>
     </div></div></div>
+  </section>
+
+  <section class="oracle" id="predict" aria-labelledby="oracle-title">
+    <div class="oracle-body" inert><div class="oracle-in">
+      <h2 id="oracle-title">Now, predict our 2027</h2>
+      <p class="oracle-lede">Tell me what the stars say, and I&rsquo;ll keep your answers safe until next December.</p>
+      <div class="game" id="game"></div>
+      <button class="replay" id="replay" type="button">Begin our year again</button>
+    </div></div>
   </section>
 </main>
 
