@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c0b23">
+<title>2026, with you &mdash; Paaaru ♥</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Italiana&family=Pinyon+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!--
+THESIS: Twelve months are twelve stars in her own constellation; touching one answers "what did we do?" with the photo, the memory and a love line.
+OWN-WORLD: Wine-plum night sky, champagne-gold stars, rose petals, an ivory love letter. Italiana for months, Pinyon Script for whispers, EB Garamond for words.
+STORY: She feels remembered, touches every star, finds the sealed letter, and knows she is loved.
+FIRST VIEWPORT: "2026 with you" over a faint rose dawn, Hamlet's star line, the year's constellation waiting to light up.
+FORM: A touch-to-reveal star timeline.
+
+HOW TO EDIT
+1. Photos: put them in the folders inside "photos" (photos\january ... photos\december), any file names,
+   any number. Spare photos go in photos\more: they fill months that have none of their own and are
+   also shown together in the "More of us" gallery just before the letter.
+   Then double-click UPDATE-PHOTOS.bat to refresh photos.js. Details: photos\README.txt
+2. Memories: change the text inside each <p class="story"> below (look for "EDIT").
+3. Quotes: change any <figure class="quote">.
+4. Letter: change the text in the "letter" section at the bottom.
+-->
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <path id="i-star" d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z"/>
+    <path id="i-heart" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+  </defs>
+</svg>
+
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<div class="chip" id="chip" role="status" aria-live="polite">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg>
+  <span id="chip-text">0 of 12 memories found</span>
+</div>
+
+<main>
+  <header class="hero">
+    <div class="hero-main">
+      <h1><span class="yr">2026</span><span class="with">with you</span></h1>
+      <p class="for-her">Paaaru ♥</p>
+      <figure class="quote quote-hero">
+        <blockquote><p>Doubt thou the stars are fire&hellip; but never doubt I love.</p></blockquote>
+        <figcaption>&mdash; William Shakespeare, Hamlet</figcaption>
+      </figure>
+      <div class="sky" id="sky-hero"></div>
+    </div>
+    <a class="cue" href="#january">
+      <span>Twelve stars are waiting. Touch each one to remember.</span>
+      <i aria-hidden="true"></i>
+    </a>
+  </header>
+
+  <div class="timeline" id="timeline">
+    <div class="spine" aria-hidden="true"><div class="spine-fill"></div></div>
+
+    <!-- JANUARY -->
+    <section class="month" id="january">
+      <div class="node"><span class="star" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-star"/></svg></span></div>
+      <div class="card">
+        <h2><button class="trigger" type="button" aria-expanded="false" aria-controls="january-memory">
+          <span class="m-name">January</span>
+          <span class="m-ask">What did we do in January?</span>
+          <span class="m-hint">touch to remember</span>
+        </button></h2>
+        <div class="memory" id="january-memory"><div class="memory-body" inert><div class="memory-in">
+          <div class="frame"></div>
+          <!-- EDIT: write what you two did in January -->
+          <p class="story">A brand new year, a brand new page &mdash; and you were already the best part of it.</p>
+          <figure class="quote"><blockquote><p>I do love nothing in the world so well as you: is not that strange?</p></blockquote><figcaption>&mdash; William Shakespeare, Much Ado About Nothing</figcaption></figure>
+        </div></div></div>
+      </div>
+    </section>
+
+    <!-- FEBRUARY -->
+    <section class="month" id="february">
+      <div class="node"><span class="star" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-star"/></svg></span></div>
+      <div class="card">
+        <h2><button class="trigger" type="button" aria-expanded="false" aria-controls="february-memory">
+          <span class="m-name">February</span>
+          <span class="m-ask">What did we do in February?</span>
+          <span class="m-hint">touch to remember</span>
+        </button></h2>
+        <div class="memory" id="february-memory"><div class="memory-body" inert><div class="memory-in">
+          <div class="frame"></div>
+          <!-- EDIT: write what you two did in February -->
+          <p class="story">The month of hearts &mdash; and mine had never been so full.</p>
+          <figure class="quote"><blockquote><p>How do I love thee? Let me count the ways.</p></blockquote><figcaption>&mdash; Elizabeth Barrett Browning</figcaption></figure>
+        </div></div></div>
+      </div>
+    </section>
+
+    <!-- MARCH -->
+    <section class="month" id="march">
+      <div class="node"><span class="star" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-star"/></svg></span></div>
+      <div class="card">
+        <h2><button class="trigger" type="button" aria-expanded="false" aria-controls="march-memory">
+          <span class="m-name">March</span>
+          <span class="m-ask">What did we do in March?</span>
+          <span class="m-hint">touch to remember</span>
+        </button></h2>
+        <div class="memory" id="march-memory"><div class="memory-body" inert><div class="memory-in">
+          <div class="frame"></div>
+          <!-- EDIT: write what you two did in March -->
+          <p class="story">Somewhere between the small talks and the long walks, I stopped counting days and started counting you.</p>
+          <figure class="quote"><blockquote><p>Love looks not with the eyes, but with the mind.</p></blockquote><figcaption>&mdash; William Shakespeare, A Midsummer Night&rsquo;s Dream</figcaption></figure>
+        </div></div></div>
+      </div>
+    </section>
+
+    <!-- APRIL -->
+    <section class="month" id="april">
+      <div class="node"><span class="star" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-star"/></svg></span></div>
+      <div class="card">
+        <h2><button class="trigger" type="button" aria-expanded="false" aria-controls="april-memory">
+          <span class="m-name">April</span>
+          <span class="m-ask">What did we do in April?</span>
+          <span class="m-hint">touch to remember</span>
+        </button></h2>
+        <div class="memory" id="april-memory"><div class="memory-body" inert><div class="memory-in">
+          <div class="frame"></div>
+          <!-- EDIT: write what you two did in April -->
+          <p class="story">Little moments, big smiles. You made an ordinary day feel like a celebration.</p>
+          <figure class="quote"><blockquote><p>I cannot exist without you. I am forgetful of every thing but seeing you again.</p></blockquote><figcaption>&mdash; John Keats, in a letter to Fanny Brawne</figcaption></figure>
+        </div></div></div>
+      </div>
+    </section>
+
+    <!-- MAY -->
+    <section class="month" id="may">
+      <div class="node"><span class="star" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-star"/></svg></span></div>
+      <div class="card">
+        <h2><button class="trigger" type="button" aria-expanded="false" aria-controls="may-memory">
+          <span class="m-name">May</span>
+          <span class="m-ask">What did we do in May?</span>
+          <span class="m-hint">touch to remember</span>
+        </button></h2>
+        <div class="memory" id="may-memory"><div class="memory-body" inert><div class="memory-in">
+          <div class="frame"></div>
+          <!-- EDIT: write what you two did in May -->
+          <p class="story">I found a favourite place &mdash; and it was wherever you were.</p>
+          <figure class="quote"><blockquote><p>My bounty is as boundless as the sea, my love as deep; the more I give to thee, the more I have, for both are infinite.</p></blockquote><figcaption>&mdash; William Shakespeare, Romeo and Juliet</figcaption></figure>
+        </div></div></div>
+      </div>
+    </section>
+
+    <!-- JUNE -->
+    <section class="month" id="june">
+      <div class="node"><span class="star" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-star"/></svg></span></div>
+      <div class="card">
+        <h2><button class="trigger" type="button" aria-expanded="false" aria-controls="june-memory">
+          <span class="m-name">June</span>
+          <span class="m-ask">What did we do in June?</span>
+          <span class="m-hint">touch to remember</span>
+        </button></h2>
+        <div class="memory" id="june-memory"><div class="memory-body" inert><div class="memory-in">
+          <div class="frame"></div>
+          <!-- EDIT: write what you two did in June -->
+          <p class="story">Warm evenings, your laugh, and the feeling that time was quietly slowing down for us.</p>
+          <figure class="quote"><blockquote><p>That till I loved, I never lived.</p></blockquote><figcaption>&mdash; Emily Dickinson</figcaption></figure>
+        </div></div></div>
+      </div>
+    </section>
+
+    <!-- JULY -->
+    <section class="month" id="july">
+      <div class="node"><span class="star" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-star"/></svg></span></div>
+      <div class="card">
+        <h2><button class="trigger" type="button" aria-expanded="false" aria-controls="july-memory">
+          <span class="m-name">July</span>
+          <span class="m-ask">What did we do in July?</span>
+          <span class="m-hint">touch to remember</span>
+        </button></h2>
+        <div class="memory" id="july-memory"><div class="memory-body" inert><div class="memory-in">
+          <div class="frame"></div>
+          <!-- EDIT: write what you two did in July -->
+          <p class="story">Every adventure was better with your hand in mine.</p>
+          <figure class="quote"><blockquote><p>I have loved none but you.</p></blockquote><figcaption>&mdash; Jane Austen, Persuasion</figcaption></figure>
+        </div></div></div>
+      </div>
+    </section>
+
+    <!-- AUGUST -->
+    <section class="month" id="august">
+      <div class="node"><span class="star" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-star"/></svg></span></div>
+      <div class="card">
+        <h2><button class="trigger" type="button" aria-expanded="false" aria-controls="august-memory">
+          <span class="m-name">August</span>
+          <span class="m-ask">What did we do in August?</span>
+          <span class="m-hint">touch to remember</span>
+        </button></h2>
+        <div class="memory" id="august-memory"><div class="memory-body" inert><div class="memory-in">
+          <div class="frame"></div>
+          <!-- EDIT: write what you two did in August -->
+          <p class="story">Golden light, your smile, and a memory I will keep forever.</p>
+          <figure class="quote"><blockquote><p>Shall I compare thee to a summer&rsquo;s day? Thou art more lovely and more temperate.</p></blockquote><figcaption>&mdash; William Shakespeare, Sonnet 18</figcaption></figure>
+        </div></div></div>
+      </div>
+    </section>
+
+    <!-- SEPTEMBER -->
+    <section class="month" id="september">
+      <div class="node"><span class="star" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-star"/></svg></span></div>
+      <div class="card">
+        <h2><button class="trigger" type="button" aria-expanded="false" aria-controls="september-memory">
+          <span class="m-name">September</span>
+          <span class="m-ask">What did we do in September?</span>
+          <span class="m-hint">touch to remember</span>
+        </button></h2>
+        <div class="memory" id="september-memory"><div class="memory-body" inert><div class="memory-in">
+          <div class="frame"></div>
+          <!-- EDIT: write what you two did in September -->
+          <p class="story">New seasons, same wish &mdash; more of you, more of us.</p>
+          <figure class="quote"><blockquote><p>Grow old along with me! The best is yet to be.</p></blockquote><figcaption>&mdash; Robert Browning, Rabbi Ben Ezra</figcaption></figure>
+        </div></div></div>
+      </div>
+    </section>
+
+    <!-- OCTOBER -->
+    <section class="month" id="october">
+      <div class="node"><span class="star" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-star"/></svg></span></div>
+      <div class="card">
+        <h2><button class="trigger" type="button" aria-expanded="false" aria-controls="october-memory">
+          <span class="m-name">October</span>
+          <span class="m-ask">What did we do in October?</span>
+          <span class="m-hint">touch to remember</span>
+        </button></h2>
+        <div class="memory" id="october-memory"><div class="memory-body" inert><div class="memory-in">
+          <div class="frame"></div>
+          <!-- EDIT: write what you two did in October -->
+          <p class="story">Cosy nights and quiet joy. Home is a person, and it is you.</p>
+          <figure class="quote"><blockquote><p>Because the birthday of my life is come, my love is come to me.</p></blockquote><figcaption>&mdash; Christina Rossetti, A Birthday</figcaption></figure>
+        </div></div></div>
+      </div>
+    </section>
+
+    <!-- NOVEMBER -->
+    <section class="month" id="november">
+      <div class="node"><span class="star" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-star"/></svg></span></div>
+      <div class="card">
+        <h2><button class="trigger" type="button" aria-expanded="false" aria-controls="november-memory">
+          <span class="m-name">November</span>
+          <span class="m-ask">What did we do in November?</span>
+          <span class="m-hint">touch to remember</span>
+        </button></h2>
+        <div class="memory" id="november-memory"><div class="memory-body" inert><div class="memory-in">
+          <div class="frame"></div>
+          <!-- EDIT: write what you two did in November -->
+          <p class="story">The nights grew longer, and I loved every minute of them that was spent with you.</p>
+          <figure class="quote"><blockquote><p>She walks in beauty, like the night of cloudless climes and starry skies.</p></blockquote><figcaption>&mdash; Lord Byron</figcaption></figure>
+        </div></div></div>
+      </div>
+    </section>
+
+    <!-- DECEMBER -->
+    <section class="month" id="december">
+      <div class="node"><span class="star" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-star"/></svg></span></div>
+      <div class="card">
+        <h2><button class="trigger" type="button" aria-expanded="false" aria-controls="december-memory">
+          <span class="m-name">December</span>
+          <span class="m-ask">What did we do in December?</span>
+          <span class="m-hint">touch to remember</span>
+        </button></h2>
+        <div class="memory" id="december-memory"><div class="memory-body" inert><div class="memory-in">
+          <div class="frame"></div>
+          <!-- EDIT: write what you two did in December -->
+          <p class="story">We made it all the way around the sun &mdash; and I would do every single day of it again.</p>
+          <figure class="quote"><blockquote><p>It is an ever-fixed mark, that looks on tempests and is never shaken.</p></blockquote><figcaption>&mdash; William Shakespeare, Sonnet 116</figcaption></figure>
+        </div></div></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="more-us" id="more-us" hidden>
+    <h2>More of us</h2>
+    <p class="more-ask">All the little moments I couldn&rsquo;t leave out.</p>
+    <div class="frame"></div>
+  </section>
+
+  <section class="finale" id="finale">
+    <div class="sky" id="sky-finale"></div>
+    <h2>Twelve stars. One sky. You.</h2>
+    <button class="seal" id="seal" type="button" aria-expanded="false" aria-controls="letter">
+      <span class="seal-disc"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg></span>
+      <span class="seal-hint">touch to open my letter</span>
+    </button>
+
+    <div class="letter" id="letter"><div class="letter-body" inert><div class="letter-in">
+      <article class="paper">
+        <!-- EDIT: make this letter yours -->
+        <p>My dearest Paaaru,</p>
+        <p>When this year began I didn&rsquo;t know which of these moments would become my favourites &mdash; now I want to keep every single one. Thank you for the laughter, the patience, and all the ordinary days you turned golden.</p>
+        <p>If I could choose any year again, I would choose this one &mdash; and then I would choose you, again, in every year after.</p>
+        <p class="sig">Yours, always</p>
+      </article>
+      <button class="replay" id="replay" type="button">Begin our year again</button>
+    </div></div></div>
+  </section>
+</main>
+
+<noscript><p style="position:relative;z-index:2;text-align:center;padding:2rem;color:#f8dcd6">This little gift needs JavaScript switched on to open the stars.</p></noscript>
+<script src="photos.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
